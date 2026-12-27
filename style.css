@@ -1,0 +1,223 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f4f7f5;
+    color: #17221b;
+}
+
+header {
+    background: #ffffff;
+    padding: 20px 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #ddd;
+}
+
+header h1 {
+    font-size: 28px;
+}
+
+header p {
+    color: #65736a;
+    margin-top: 5px;
+}
+
+#connectionStatus {
+    background: #eeeeee;
+    padding: 10px 16px;
+    border-radius: 20px;
+    font-size: 14px;
+}
+
+main {
+    width: 86%;
+    max-width: 1200px;
+    margin: 30px auto;
+}
+
+.hero {
+    background: #ffffff;
+    border-radius: 18px;
+    padding: 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+}
+
+.small {
+    font-size: 12px;
+    letter-spacing: 2px;
+    color: #65736a;
+}
+
+.hero h2 {
+    margin-top: 8px;
+}
+
+#timestamp {
+    margin-top: 8px;
+    color: #777;
+}
+
+.status {
+    font-size: 15px;
+}
+
+#systemStatus {
+    background: #e7f7eb;
+    padding: 10px 15px;
+    border-radius: 20px;
+}
+
+.sectionTitle {
+    margin: 35px 0 15px;
+}
+
+.nutrientGrid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+.nutrient {
+    background: white;
+    border-radius: 18px;
+    padding: 25px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+}
+
+.nutrient p {
+    font-size: 13px;
+    color: #666;
+}
+
+.nutrient h2 {
+    font-size: 40px;
+    margin: 12px 0;
+}
+
+.nutrient span {
+    font-size: 14px;
+}
+
+.nitrogen {
+    border-top: 5px solid #4caf50;
+}
+
+.phosphorus {
+    border-top: 5px solid #ff9800;
+}
+
+.potassium {
+    border-top: 5px solid #2196f3;
+}
+
+.recommendation {
+    margin-top: 25px;
+    background: white;
+    padding: 25px;
+    border-radius: 18px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+}
+
+.recommendation h2 {
+    margin-bottom: 15px;
+}
+
+#recommendation {
+    background: #f1f7f2;
+    padding: 20px;
+    border-radius: 12px;
+    line-height: 1.7;
+}
+
+.tableContainer {
+    background: white;
+    border-radius: 18px;
+    overflow-x: auto;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th,
+td {
+    padding: 14px;
+    text-align: left;
+    border-bottom: 1px solid #eee;
+}
+
+th {
+    background: #f5f7f5;
+}
+
+.device {
+    margin-top: 30px;
+    background: white;
+    padding: 25px;
+    border-radius: 18px;
+}
+
+.device h2 {
+    margin-bottom: 20px;
+}
+
+.deviceGrid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+}
+
+.deviceGrid div {
+    background: #f5f7f5;
+    padding: 15px;
+    border-radius: 10px;
+}
+
+.deviceGrid span {
+    display: block;
+    color: #777;
+    font-size: 12px;
+    margin-bottom: 6px;
+}
+
+footer {
+    text-align: center;
+    padding: 30px;
+    color: #777;
+}
+
+
+@media(max-width: 700px) {
+
+    header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+    }
+
+    .nutrientGrid {
+        grid-template-columns: 1fr;
+    }
+
+    .deviceGrid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .hero {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 20px;
+    }
+
+}

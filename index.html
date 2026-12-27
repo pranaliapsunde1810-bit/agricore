@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>PetioleIQ</title>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f4f7f5;
+    color: #17231b;
+}
+
+.header {
+    background: white;
+    padding: 20px;
+    border-bottom: 1px solid #ddd;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.logo {
+    font-size: 26px;
+    font-weight: bold;
+}
+
+.subtitle {
+    color: #6b756e;
+    margin-top: 5px;
+    font-size: 13px;
+}
+
+.container {
+    max-width: 1100px;
+    margin: auto;
+    padding: 18px;
+}
+
+.status {
+    background: white;
+    padding: 14px;
+    border-radius: 12px;
+    margin-bottom: 15px;
+    border: 1px solid #ddd;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+}
+
+.card {
+    background: white;
+    border-radius: 15px;
+    padding: 18px;
+    border: 1px solid #ddd;
+}
+
+.wide {
+    grid-column: 1 / -1;
+}
+
+.label {
+    color: #6b756e;
+    font-size: 13px;
+}
+
+.value {
+    font-size: 32px;
+    font-weight: bold;
+    margin-top: 7px;
+}
+
+.unit {
+    color: #6b756e;
+}
+
+.good {
+    color: #16833d;
+}
+
+.low {
+    color: #c27600;
+}
+
+.high {
+    color: #c52d2d;
+}
+
+.recommendation {
+    background: #f5f9f6;
+    padding: 15px;
+    border-radius: 10px;
+    line-height: 1.6;
+}
+
+.nutrient {
+    margin: 15px 0;
+}
+
+.nutrientHeader {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 5px;
+}
+
+.bar {
+    width: 100%;
+    height: 12px;
+    background: #e4e9e5;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.barFill {
+    height: 100%;
+    background: #31834e;
+}
+
+.spectrum {
+    height: 240px;
+    display: flex;
+    align-items: flex-end;
+    gap: 5px;
+    border-bottom: 1px solid #aaa;
+    border-left: 1px solid #aaa;
+    padding: 10px 5px 0;
+}
+
+.spec {
+    flex: 1;
+    background: #4c8a64;
+    border-radius: 4px 4px 0 0;
+    position: relative;
+    min-width: 5px;
+}
+
+.spec span {
+    position: absolute;
+    bottom: -22px;
+    font-size: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 9px;
+    border-bottom: 1px solid #eee;
+    text-align: left;
+    font-size: 13px;
+}
+
+.error {
+    color: #c62828;
+}
+
+@media(max-width:700px) {
+
+    .grid {
+        grid-template-columns: 1fr;
+    }
+
+    .wide {
+        grid-column: auto;
+    }
+
+    .value {
+        font-size: 28px;
+    }
+
+    .spectrum {
+        height: 190px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+
+    <div class="logo">
+        🌱 PetioleIQ
+    </div>
+
+    <div class="subtitle">
+        Smart Petiole Spectral Analysis
+    </div>
+
+</div>
+
+
+<div class="container">
+
+    <div id="firebaseStatus" class="status">
+        Connecting to Firebase...
+    </div>
+
+
+    <div class="grid">
+
+        <!-- SAMPLE -->
+
+        <div class="card">
+
+            <div class="label">
+                Sample ID
+            </div>
+
+            <div id="sampleID" class="value">
+                --
+            </div>
+
+        </div>
+
+
+        <!-- TIME -->
+
+        <div class="card">
+
+            <div class="label">
+                Timestamp
+            </div>
+
+            <div id="timestamp" style="margin-top:10px;font-weight:bold;">
+                --
+            </div>
+
+        </div>
+
+
+        <!-- SOURCE -->
+
+        <div class="card">
+
+            <div class="label">
+                Data Source
+            </div>
+
+            <div class="value" style="font-size:20px;">
+                Firestore
+            </div>
+
+        </div>
+
+
+        <!-- N -->
+
+        <div class="card">
+
+            <div class="label">
+                Nitrogen (N)
+            </div>
+
+            <div id="N" class="value">
+                --
+            </div>
+
+            <div class="unit">
+                %
+            </div>
+
+        </div>
+
+
+        <!-- P -->
+
+        <div class="card">
+
+            <div class="label">
+                Phosphorus (P)
+            </div>
+
+            <div id="P" class="value">
+                --
+            </div>
+
+            <div class="unit">
+                %
+            </div>
+
+        </div>
+
+
+        <!-- K -->
+
+        <div class="card">
+
+            <div class="label">
+                Potassium (K)
+            </div>
+
+            <div id="K" class="value">
+                --
+            </div>
+
+            <div class="unit">
+                %
+            </div>
+
+        </div>
+
+
+        <!-- NUTRIENTS -->
+
+        <div class="card wide">
+
+            <h2>
+                🌿 Nutrient Status
+            </h2>
+
+            <div id="nutrients">
+                Waiting for sample...
+            </div>
+
+        </div>
+
+
+        <!-- RECOMMENDATION -->
+
+        <div class="card wide">
+
+            <h2>
+                🤖 AI Fertilizer Recommendation
+            </h2>
+
+            <div id="recommendation"
+                 class="recommendation">
+
+                Waiting for sensor data...
+
+            </div>
+
+        </div>
+
+
+        <!-- SPECTRUM -->
+
+        <div class="card wide">
+
+            <h2>
+                📡 18 Channel Spectrum
+            </h2>
+
+            <div id="spectrum"
+                 class="spectrum">
+
+            </div>
+
+        </div>
+
+
+        <!-- RAW -->
+
+        <div class="card wide">
+
+            <h2>
+                📋 Latest Sensor Record
+            </h2>
+
+            <div id="raw">
+                Waiting...
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+/* ============================================================
+   FIREBASE CONFIGURATION
+   ============================================================ */
+
+const firebaseConfig = {
+
+    apiKey:
+    "AIzaSyBLTGfMoqGcC8B4hl735i5QK6Ye7OFtxAk",
+
+    authDomain:
+    "petioliq.firebaseapp.com",
+
+    projectId:
+    "petioliq",
+
+    storageBucket:
+    "petioliq.firebasestorage.app",
+
+    messagingSenderId:
+    "413670480804",
+
+    appId:
+    "1:413670480804:web:1325baa4bf5da98605bf31",
+
+    measurementId:
+    "G-82DHYSP2G7"
+};
+
+
+/* ============================================================
+   FIREBASE INITIALIZATION
+   ============================================================ */
+
+firebase.initializeApp(firebaseConfig);
+
+const db = firebase.firestore();
+
+
+/* ============================================================
+   FIRESTORE COLLECTION
+   ============================================================ */
+
+const COLLECTION = "samples";
+
+
+/* ============================================================
+   WAVELENGTHS
+   ============================================================ */
+
+const wavelengths = [
+
+    ["410","A"],
+    ["435","B"],
+    ["460","C"],
+    ["485","D"],
+    ["510","E"],
+    ["535","F"],
+    ["560","G"],
+    ["585","H"],
+    ["610","I"],
+    ["645","J"],
+    ["680","K"],
+    ["705","L"],
+    ["730","R"],
+    ["760","S"],
+    ["810","T"],
+    ["860","U"],
+    ["900","V"],
+    ["940","W"]
+
+];
+
+
+/* ============================================================
+   NUMBER HELPER
+   ============================================================ */
+
+function getNumber(data, names) {
+
+    for (let name of names) {
+
+        if (
+            data[name] !== undefined &&
+            data[name] !== null &&
+            data[name] !== ""
+        ) {
+
+            let value = Number(data[name]);
+
+            if (!isNaN(value)) {
+                return value;
+            }
+
+        }
+
+    }
+
+    return null;
+}
+
+
+/* ============================================================
+   TIMESTAMP
+   ============================================================ */
+
+function getTime(data) {
+
+    let value =
+        data.timestamp ||
+        data.createdAt ||
+        data.time ||
+        data.date;
+
+    if (!value) {
+        return "--";
+    }
+
+    if (value.toDate) {
+
+        return value.toDate().toLocaleString();
+
+    }
+
+    return String(value);
+}
+
+
+/* ============================================================
+   NPK
+   ============================================================ */
+
+function displayNPK(data) {
+
+    const N = getNumber(
+        data,
+        ["N", "n", "nitrogen", "Nitrogen"]
+    );
+
+    const P = getNumber(
+        data,
+        ["P", "p", "phosphorus", "Phosphorus"]
+    );
+
+    const K = getNumber(
+        data,
+        ["K", "k", "potassium", "Potassium"]
+    );
+
+
+    document.getElementById("N").innerText =
+        N === null ? "--" : N.toFixed(2);
+
+    document.getElementById("P").innerText =
+        P === null ? "--" : P.toFixed(2);
+
+    document.getElementById("K").innerText =
+        K === null ? "--" : K.toFixed(2);
+
+
+    showNutrientStatus(N, P, K);
+
+}
+
+
+/* ============================================================
+   NUTRIENT STATUS
+   ============================================================ */
+
+function status(value, nutrient) {
+
+    if (value === null) {
+
+        return {
+            text: "No data",
+            class: ""
+        };
+
+    }
+
+
+    /*
+       DEMO THRESHOLDS ONLY.
+
+       These are NOT laboratory calibrated
+       grape petiole thresholds.
+    */
+
+    let ranges = {
+
+        N: [1.5, 3.5],
+
+        P: [0.15, 0.50],
+
+        K: [1.0, 3.0]
+
+    };
+
+
+    let r = ranges[nutrient];
+
+
+    if (value < r[0]) {
+
+        return {
+            text: "LOW",
+            class: "low"
+        };
+
+    }
+
+
+    if (value > r[1]) {
+
+        return {
+            text: "HIGH",
+            class: "high"
+        };
+
+    }
+
+
+    return {
+        text: "GOOD",
+        class: "good"
+    };
+
+}
+
+
+/* ============================================================
+   NUTRIENT UI
+   ============================================================ */
+
+function showNutrientStatus(N, P, K) {
+
+    let data = [
+
+        ["N", "Nitrogen", N],
+
+        ["P", "Phosphorus", P],
+
+        ["K", "Potassium", K]
+
+    ];
+
+
+    let html = "";
+
+
+    data.forEach(item => {
+
+        let short = item[0];
+
+        let name = item[1];
+
+        let value = item[2];
+
+
+        let result =
+            status(value, short);
+
+
+        let percentage =
+
+            value === null
+            ? 0
+            : Math.max(
+                5,
+                Math.min(
+                    100,
+                    value / 4 * 100
+                )
+            );
+
+
+        html += `
+
+        <div class="nutrient">
+
+            <div class="nutrientHeader">
+
+                <b>${name}</b>
+
+                <span class="${result.class}">
+                    ${result.text}
+                </span>
+
+            </div>
+
+            <div class="bar">
+
+                <div
+                    class="barFill"
+                    style="width:${percentage}%">
+                </div>
+
+            </div>
+
+        </div>
+
+        `;
+
+    });
+
+
+    document.getElementById("nutrients").innerHTML =
+        html;
+
+
+    /*
+       DEMO RECOMMENDATION ENGINE
+    */
+
+    let recommendations = [];
+
+
+    if (N !== null && N < 1.5) {
+
+        recommendations.push(
+            "Nitrogen support may be required."
+        );
+
+    }
+
+
+    if (P !== null && P < 0.15) {
+
+        recommendations.push(
+            "Phosphorus support may be required."
+        );
+
+    }
+
+
+    if (K !== null && K < 1.0) {
+
+        recommendations.push(
+            "Potassium support may be required."
+        );
+
+    }
+
+
+    if (recommendations.length === 0) {
+
+        recommendations.push(
+            "N-P-K values are within the prototype demo range."
+        );
+
+        recommendations.push(
+            "Maintain the current nutrition program."
+        );
+
+    }
+
+
+    document.getElementById(
+        "recommendation"
+    ).innerHTML =
+
+        recommendations
+        .map(x => "• " + x)
+        .join("<br>")
+
+        +
+
+        `
+
+        <br><br>
+
+        <small>
+
+        ⚠️ Prototype recommendation only.
+        Final fertilizer dosage should be based on
+        crop, growth stage, laboratory calibration
+        and agronomic advice.
+
+        </small>
+
+        `;
+
+}
+
+
+/* ============================================================
+   SPECTRUM
+   ============================================================ */
+
+function spectrumValue(data, wavelength, channel) {
+
+    return getNumber(
+        data,
+
+        [
+
+            "wavelength_" + wavelength,
+
+            "nm_" + wavelength,
+
+            wavelength + "nm",
+
+            "spectral_" + wavelength,
+
+            "calibrated_" + channel,
+
+            "channel_" + channel,
+
+            channel
+
+        ]
+
+    );
+
+}
+
+
+/* ============================================================
+   DRAW SPECTRUM
+   ============================================================ */
+
+function drawSpectrum(data) {
+
+    let values = [];
+
+
+    wavelengths.forEach(item => {
+
+        let wavelength = item[0];
+
+        let channel = item[1];
+
+
+        let value =
+            spectrumValue(
+                data,
+                wavelength,
+                channel
+            );
+
+
+        values.push({
+
+            wavelength,
+            value
+
+        });
+
+    });
+
+
+    let numbers =
+        values
+        .map(x => x.value)
+        .filter(x => x !== null);
+
+
+    let max =
+        numbers.length
+        ? Math.max(...numbers)
+        : 1;
+
+
+    let html = "";
+
+
+    values.forEach(x => {
+
+        let height =
+
+            x.value === null
+            ? 2
+            : Math.max(
+                3,
+                (x.value / max) * 100
+            );
+
+
+        html += `
+
+        <div
+            class="spec"
+            style="height:${height}%">
+
+            <span>
+                ${x.wavelength}
+            </span>
+
+        </div>
+
+        `;
+
+    });
+
+
+    document.getElementById(
+        "spectrum"
+    ).innerHTML = html;
+
+}
+
+
+/* ============================================================
+   RAW FIRESTORE DATA
+   ============================================================ */
+
+function showRaw(data) {
+
+    let html = `
+
+    <table>
+
+        <tr>
+            <th>Field</th>
+            <th>Value</th>
+        </tr>
+
+    `;
+
+
+    Object.keys(data)
+        .sort()
+        .forEach(key => {
+
+            let value = data[key];
+
+
+            if (
+                value &&
+                value.toDate
+            ) {
+
+                value =
+                    value.toDate()
+                    .toLocaleString();
+
+            }
+
+
+            if (
+                typeof value === "object"
+            ) {
+
+                value =
+                    JSON.stringify(value);
+
+            }
+
+
+            html += `
+
+            <tr>
+
+                <td>
+                    ${key}
+                </td>
+
+                <td>
+                    ${value}
+                </td>
+
+            </tr>
+
+            `;
+
+        });
+
+
+    html += "</table>";
+
+
+    document.getElementById(
+        "raw"
+    ).innerHTML = html;
+
+}
+
+
+/* ============================================================
+   SHOW SAMPLE
+   ============================================================ */
+
+function showSample(doc) {
+
+    const data = doc.data();
+
+
+    document.getElementById(
+        "sampleID"
+    ).innerText =
+
+        data.Sample_ID ||
+        data.sampleID ||
+        data.sampleId ||
+        data.sample_id ||
+        doc.id;
+
+
+    document.getElementById(
+        "timestamp"
+    ).innerText =
+        getTime(data);
+
+
+    displayNPK(data);
+
+    drawSpectrum(data);
+
+    showRaw(data);
+
+
+    document.getElementById(
+        "firebaseStatus"
+    ).innerHTML =
+
+        "🟢 LIVE • Firestore connected • " +
+        "Collection: " +
+        COLLECTION;
+
+}
+
+
+/* ============================================================
+   FIRESTORE LISTENER
+   ============================================================ */
+
+db.collection(COLLECTION)
+
+    .orderBy("timestamp", "desc")
+
+    .limit(1)
+
+    .onSnapshot(
+
+        snapshot => {
+
+            if (snapshot.empty) {
+
+                document.getElementById(
+                    "firebaseStatus"
+                ).innerHTML =
+
+                    "🟡 Firebase connected, but " +
+                    "<b>" +
+                    COLLECTION +
+                    "</b> is empty.";
+
+                return;
+
+            }
+
+
+            showSample(
+                snapshot.docs[0]
+            );
+
+        },
+
+
+        error => {
+
+            console.error(error);
+
+
+            document.getElementById(
+                "firebaseStatus"
+            ).innerHTML =
+
+                "<span class='error'>" +
+
+                "🔴 Firestore error: " +
+
+                error.message +
+
+                "</span>";
+
+        }
+
+    );
+
+</script>
+
+</body>
+</html>
